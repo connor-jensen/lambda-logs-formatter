@@ -15,26 +15,26 @@ export PATH="$HOME/Code/lambda-logs-formatter:$PATH"
 
 ## Usage
 
-### Full Format (lambdalogs)
+### Full Format (prettylogs)
 Shows complete JSON with color coding and formatting:
 
 ```bash
 # From a file
-cat logs.txt | lambdalogs
+cat logs.txt | prettylogs
 
 # Live tailing
-aws logs tail /aws/lambda/my-function --follow --format short | lambdalogs
+aws logs tail /aws/lambda/my-function --follow --format short | prettylogs
 ```
 
-### Compact Format (lambdalogs-compact)
+### Compact Format (tinylogs)
 Shows only log level and message in a clean, aligned format:
 
 ```bash
 # From a file
-cat logs.txt | lambdalogs-compact
+cat logs.txt | tinylogs
 
 # Live tailing
-aws logs tail /aws/lambda/my-function --follow --format short | lambdalogs-compact
+aws logs tail /aws/lambda/my-function --follow --format short | tinylogs
 ```
 
 ## Features
