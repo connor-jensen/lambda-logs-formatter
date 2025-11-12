@@ -1,0 +1,45 @@
+#!/bin/bash
+# Extract and format JSON from Lambda CloudWatch logs - COMPACT VERSION
+
+while IFS= read -r line; do
+  # Check if it's a START line
+  if [[ "$line" =~ START\ RequestId:\ ([a-f0-9-]+) ]]; then
+    echo -e "\033[1;35m▶ START\033[0m   | RequestId: \033[36m${BASH_REMATCH[1]}\033[0m"
+    continue
+  fi
+  
+  # Check if it's an END line
+  if [[ "$line" =~ END\ RequestId:\ ([a-f0-9-]+) ]]; then
+    echo -e "\033[1;35m◼ END\033[0m     | RequestId: \033[36m${BASH_REMATCH[1]}\033[0m"
+    echo ""
+    continue
+  fi
+  
+  # Check if line contains JSON
+  if [[ "$line" =~ \{.*_logLevel.*\} ]]; then
+    # Extract just the JSON part
+    json=$(echo "$line" | grep -o '{.*}')
+    
+    # Extract log level and msg
+    level=$(echo "$json" | jq -r '._logLevel // "info"')
+    msg=$(echo "$json" | jq -r '.msg // ""')
+    
+    case "$level" in
+      error)
+        echo -e "  \033[31mERROR\033[0m   | $msg"
+        ;;
+      warn)
+        echo -e "  \033[33mWARN\033[0m    | $msg"
+        ;;
+      info)
+        echo -e "  \033[32mINFO\033[0m    | $msg"
+        ;;
+      debug)
+        echo -e "  \033[36mDEBUG\033[0m   | $msg"
+        ;;
+      *)
+        printf "  \033[37m%-7s\033[0m | %s\n" "$(echo $level | tr '[:lower:]' '[:upper:]')" "$msg"
+        ;;
+    esac
+  fi
+done

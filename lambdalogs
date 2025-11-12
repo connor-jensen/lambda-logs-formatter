@@ -1,0 +1,51 @@
+#!/bin/bash
+# Extract and format JSON from Lambda CloudWatch logs
+
+while IFS= read -r line; do
+  # Check if it's a START line
+  if [[ "$line" =~ START\ RequestId:\ ([a-f0-9-]+) ]]; then
+    echo ""
+    echo -e "\033[1;35m▶ START\033[0m RequestId: \033[36m${BASH_REMATCH[1]}\033[0m"
+    continue
+  fi
+  
+  # Check if it's an END line
+  if [[ "$line" =~ END\ RequestId:\ ([a-f0-9-]+) ]]; then
+    echo ""
+    echo -e "\033[1;35m◼ END\033[0m RequestId: \033[36m${BASH_REMATCH[1]}\033[0m"
+    echo ""
+    continue
+  fi
+  
+  # Check if line contains JSON
+  if [[ "$line" =~ \{.*_logLevel.*\} ]]; then
+    # Extract just the JSON part
+    json=$(echo "$line" | grep -o '{.*}')
+    
+    # Extract log level and determine color
+    level=$(echo "$json" | jq -r '._logLevel // "info"')
+    
+    case "$level" in
+      error)
+        color_level="\033[31mERROR\033[0m"
+        ;;
+      warn)
+        color_level="\033[33mWARN\033[0m"
+        ;;
+      info)
+        color_level="\033[32mINFO\033[0m"
+        ;;
+      debug)
+        color_level="\033[36mDEBUG\033[0m"
+        ;;
+      *)
+        color_level="\033[37m$(echo $level | tr '[:lower:]' '[:upper:]')\033[0m"
+        ;;
+    esac
+    
+    # Print empty line, level, and formatted JSON without _tags and _logLevel
+    echo ""
+    echo -e "$color_level"
+    echo "$json" | jq -C 'del(._tags, ._logLevel)'
+  fi
+done
